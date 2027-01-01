@@ -22,6 +22,12 @@ def form_inventory(data):
     def counts(nodes):
         tags=[item.tag for child in nodes for item in child.iter()]
         return {n:tags.count(ns+n) for n in ('DataPath','FooterDataPath','Event','Attribute')}
+    seen=set()
+    for attr in node.findall(ns+'Attributes/'+ns+'Attribute'):
+        name=attr.get('name','').strip()
+        if name and name.casefold() in seen:
+            return dict(duplicate_attribute=name)
+        seen.add(name.casefold())
     return dict(active=counts(x for x in node if x.tag!=ns+'BaseForm'),
                 base=counts(node.findall(ns+'BaseForm')))
 
@@ -60,6 +66,9 @@ def validate_form(root, draft, metadata=None):
     if hashlib.sha256(data).hexdigest()!=before[0]:
         raise ValueError('form changed after validation')
     inventory=form_inventory(data)
+    if inventory and 'duplicate_attribute' in inventory:
+        return dict(exit=1, bindings='INVALID', sha256=before[0],
+                    output='duplicate active form attribute: '+inventory['duplicate_attribute'])
     if inventory is not None:
         output+='\nXML inventory: '+json.dumps(inventory,ensure_ascii=False)
     return dict(exit=proc.returncode or int(state != 'MATCHED_PATHS_ONLY'),

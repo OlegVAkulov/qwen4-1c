@@ -7,10 +7,16 @@ def empty_module(text):
     lines = [line.split('//', 1)[0].strip() for line in text.splitlines()]
     lines = [line for line in lines if line and not re.fullmatch(
         r'(?:#(?:Область\s+\w+|КонецОбласти)|&(?:НаКлиенте|НаСервере|НаСервереБезКонтекста))', line, re.I)]
-    return bool(lines) and len(lines) % 2 == 0 and all(
-        re.fullmatch(r'Процедура\s+\w+\s*\([\w,\s]*\)\s*(?:Экспорт)?', start, re.I)
-        and end.casefold() == 'конецпроцедуры'
-        for start, end in zip(lines[::2], lines[1::2]))
+    if not lines or len(lines) % 2:
+        return False
+    for start, end in zip(lines[::2], lines[1::2]):
+        match = re.fullmatch(r'(Процедура|Функция)\s+\w+\s*\([\w,\s]*\)\s*(?:Экспорт)?', start, re.I)
+        if not match:
+            return False
+        closing = 'конецфункции' if match[1].casefold() == 'функция' else 'конецпроцедуры'
+        if end.casefold() != closing:
+            return False
+    return True
 
 
 def rejected_stubs(root):

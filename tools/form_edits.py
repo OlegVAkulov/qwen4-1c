@@ -57,6 +57,8 @@ def edit(root, path, code, commit):
         stage = Path(tmp)/'Form.xml'
         stage.write_bytes(data)
         result = validate_form(root, stage)
+    if result.get('bindings')=='INVALID':
+        return reject(result['output'])
     if revision != pointer.read_bytes() or (path.read_bytes() if path.exists() else None) != before:
         return reject('draft or metadata changed')
     commit()

@@ -53,3 +53,12 @@ class Forms(unittest.TestCase):
         self.assertFalse(self.path.exists())
         split=xml.replace(event+event,event+'</Events><BaseForm><Events>'+event).replace('</Form>','</BaseForm></Form>')
         self.assertTrue(self.apply(split)['changed'])
+
+class AttributeNames(unittest.TestCase):
+    def test_duplicate(self):
+        from tools.form_bindings import form_inventory
+        group = '<Attributes><Attribute name="Item"/></Attributes>'
+        def check(body):
+            return form_inventory(('<Form xmlns="'+NS[1:-1]+'">'+body+'</Form>').encode())
+        self.assertEqual(check(group+'<BaseForm>'+group+'</BaseForm>')['active']['Attribute'],1)
+        self.assertEqual(check(group.replace('</Attributes>','<Attribute name="item"/></Attributes>'))['duplicate_attribute'],'item')

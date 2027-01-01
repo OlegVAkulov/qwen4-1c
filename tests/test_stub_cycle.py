@@ -9,6 +9,10 @@ STUB = 'Процедура Имя(Форма) Экспорт\n// коммент�
 class Cycle(unittest.TestCase):
     def test_real_edit(self):
         self.assertTrue(empty_module('&НаКлиенте\n'+STUB))
+        fn = 'Функция Имя()\nКонецФункции'
+        self.assertTrue(empty_module(fn))
+        self.assertFalse(empty_module(fn.replace('КонецФункции','КонецПроцедуры')))
+        self.assertFalse(empty_module(fn.replace('КонецФункции','Возврат 1;\nКонецФункции')))
         self.assertFalse(empty_module(STUB.replace('//', 'А = 1; //')))
         self.assertFalse(empty_module(''))
 
