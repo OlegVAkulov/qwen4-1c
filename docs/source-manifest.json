@@ -1,0 +1,21 @@
+{
+  "source": "sweetand/qwen4-35b-a3b-1c",
+  "revision": "60163ce8b768f3010c37ec5e46849df85ae553ec",
+  "source_files": {
+    "ple-qwen4-35b-a3b-1c.gguf": {
+      "sha256": "017c47156e77140d49a0ceccb17e20aee52f4d3bb1e5733c1fa4a07163373e4e",
+      "bytes": 20480461984
+    },
+    "qwen4-35b-a3b-1c-Q4_K_M.gguf": {
+      "sha256": "16d0f57bc52b1dee39bb90f31fd25f3f02381b84ddb62fbdbc58b53974f5ad34",
+      "bytes": 21967430208
+    }
+  },
+  "basalt_converter": "https://github.com/jesdga95/basalt/tree/f06297c5590b5f49b622a7f334093f4ff8555c23/tools/convert",
+  "stage": "layout-only",
+  "target": "Basalt NVFP4 routed experts, Q8_0 PLE, text only",
+  "estimated_pack_bytes": 42987228908,
+  "upstream_ple_scale": 0.005126953125,
+  "guide": "https://github.com/OlegVAkulov/qwen4-1c/blob/main/docs/sweetand.md",
+  "acceptance": "https://github.com/OlegVAkulov/work1c-product/blob/main/docs/qwen4.md"
+}

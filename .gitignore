@@ -8,3 +8,5 @@
 !/tools/*.py
 !/tests/
 !/tests/*.py
+
+!docs/source-manifest.json
