@@ -23,6 +23,16 @@ class Forms(unittest.TestCase):
     def apply(self, xml):
         return edit(self.root,self.path,xml,lambda:self.path.write_bytes(xml.encode()))
 
+    def test_repair_legacy_duplicate(self):
+        self.apply(self.a)
+        group = '<Attributes><Attribute name="X"/><Attribute name="x"/></Attributes>'
+        self.path.write_bytes(self.a.replace('</Form>',group+'</Form>').encode())
+        result = self.apply(self.a)
+        self.assertTrue(result['changed'])
+        self.assertFalse(result['accepted'])
+        self.assertEqual(self.validator.call_count,2)
+        self.assertTrue(self.apply(self.a)['duplicate'])
+
     def test_aba_and_new_metadata(self):
         self.apply(self.a)
         self.apply(self.b)

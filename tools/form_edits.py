@@ -5,7 +5,7 @@ import json
 import re
 import tempfile
 import xml.etree.ElementTree as ET
-from tools.form_bindings import validate_form
+from tools.form_bindings import validate_form, form_inventory
 
 NS = '{http://v8.1c.ru/8.3/xcf/logform}'
 
@@ -49,7 +49,10 @@ def edit(root, path, code, commit):
     history = root/'checks'/'form-history'
     history.mkdir(exist_ok=True)
     record = history/sha(revision+fingerprint.encode())
-    if record.exists():
+    # Allow repairing an invalid legacy draft even if the intermediate XML
+    # used to lack bindings. Revalidate it and keep acceptance separate.
+    repairing = before and 'duplicate_attribute' in (form_inventory(before) or {})
+    if record.exists() and not repairing:
         return reject('Repeated rejected XML in same metadata revision', duplicate=True,
                       previous=json.loads(record.read_bytes()), sha256=current,
                       text=before.decode('utf8')[:3200] if before else '')
