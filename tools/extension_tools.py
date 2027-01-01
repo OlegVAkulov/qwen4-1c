@@ -62,7 +62,22 @@ def operate(root,a):
         return dict(revision=revision(tree),objects=sorted(files(tree)),owner=doc,registered_form=cfg.get("form"),
                     extension_fields=fields(tree/doc),base_fields=fields(base/doc))
     if action=='list':return summary(old)
-    if action=='validate':return dict(summary(old),check=command('cfe-validate',old),platform_tested=False)
+    if action=='validate':
+        result=dict(summary(old),descriptor_check=command('cfe-validate',old),
+                    scope='descriptors_and_draft_form',platform_tested=False,accepted=False)
+        if not draft.is_file():
+            return dict(result,form_check={'status':'missing'})
+        require(draft.resolve()==draft,'linked draft')
+        xml(draft)
+        data=draft.read_bytes()
+        if not cfg.get('form_validator'):
+            return dict(result,form_check={'status':'unavailable','sha256':sha(data)})
+        validator=P(cfg['form_validator'])
+        require(validator.is_absolute() and sha(validator.read_bytes())==cfg.get('form_validator_sha256'),'validator mismatch')
+        r=subprocess.run([sys.executable,'-I','-B','-X','utf8',str(validator),'-Path',str(draft)],capture_output=True)
+        require(data==draft.read_bytes() and pointer.read_text().strip()==current,'draft or revision changed')
+        msg=(r.stdout+r.stderr).decode('utf8','replace').replace(str(root),'workspace')
+        return dict(result,form_check={'status':'failed' if r.returncode else 'passed','sha256':sha(data),'output':msg[-1000:]})
     if action in ('read','patch'):
         rel=a['path'].replace('\\','/')
         require(rel in files(old),'unknown descriptor')

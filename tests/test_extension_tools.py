@@ -22,6 +22,25 @@ class Metadata(unittest.TestCase):
         ext.shutil.copytree(base,self.root/'metadata-versions'/self.rev)
         self.req=dict(action='patch',revision=self.rev,path=self.rel,old_text='original',new_text='edit')
 
+    def test_descriptor_success_is_not_acceptance(self):
+        with patch.object(ext,'command',return_value='OK'):
+            check=lambda:ext.operate(self.root,dict(action='validate'))
+            self.assertEqual(check()['form_check']['status'],'missing')
+            draft=self.root/'workspace/harness-drafts/Form.xml'
+            draft.parent.mkdir()
+            draft.write_text('<MetaDataObject/>')
+            self.assertEqual(check()['form_check']['status'],'unavailable')
+            tool=self.root/'validate.py'
+            tool.write_text('print("bad root"); raise SystemExit(1)')
+            profile=self.root/'metadata-profile.json'
+            profile.write_text(json.dumps(dict(owner=self.rel,form_validator=str(tool),form_validator_sha256=ext.sha(tool.read_bytes()))))
+            result=check()
+            self.assertFalse(result['accepted'])
+            self.assertEqual(result['form_check']['status'],'failed')
+            tool.write_text('pass')
+            with self.assertRaisesRegex(ValueError,'validator mismatch'):
+                check()
+
     def test_reborrow(self):
         req=dict(action='preview',object='Document.Example')
         with patch.object(ext,'command',side_effect=AssertionError):
