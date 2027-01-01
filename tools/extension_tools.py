@@ -61,6 +61,10 @@ def operate(root,a):
     def summary(tree):
         return dict(revision=revision(tree),objects=sorted(files(tree)),owner=doc,registered_form=cfg.get("form"),
                     extension_fields=fields(tree/doc),base_fields=fields(base/doc))
+    if action=='structured_form':
+        sys.path.insert(0,str(P(__file__).resolve().parent.parent))
+        from tools.structured_form import operate_form
+        return operate_form(root,cfg,draft,current,dict(a,action=a['operation']))
     if action=='list':return summary(old)
     if action=='validate':
         result=dict(summary(old),descriptor_check=command('cfe-validate',old),
@@ -74,6 +78,7 @@ def operate(root,a):
             return dict(result,form_check={'status':'unavailable','sha256':sha(data)})
         validator=P(cfg['form_validator'])
         require(validator.is_absolute() and sha(validator.read_bytes())==cfg.get('form_validator_sha256'),'validator mismatch')
+        sys.path.insert(0,str(P(__file__).resolve().parent.parent))
         from tools.form_bindings import validate_form
         check=validate_form(root,draft,old)
         require(data==draft.read_bytes() and pointer.read_text().strip()==current,'draft or revision changed')
@@ -112,6 +117,10 @@ def operate(root,a):
             require(re.fullmatch(r'(?:Document|Catalog|Enum|InformationRegister|AccumulationRegister|CommonModule)\.\w+(?:\.Form\.\w+)?',obj),'invalid object')
             mode=a.get('mode','ModuleOnly')
             require(mode in ('ModuleOnly','Form','All'),'invalid mode')
+            if '.Form.' in obj:
+                sys.path.insert(0,str(P(__file__).resolve().parent.parent))
+                from tools.work_contract import contracts,form_preflight
+                form_preflight(contracts(root),action,mode,a.get('reason'))
             if '.Form.' not in obj:
                 kind,name=obj.split('.')
                 rel=P(kind+'s')/(name+'.xml')

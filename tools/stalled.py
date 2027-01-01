@@ -32,6 +32,8 @@ def stalled(events):
                 duplicates+=1
                 continue
             last=signature if out.get('accepted') is False else None
+        elif tool=='work1c_form' and args.get('action')=='apply' and out.get('changed'):
+            last=None
         elif tool in ('work1c_create','work1c_edit','work1c_patch','work1c_borrow','work1c_metadata_revert','work1c_metadata_patch'):
             if args.get('action')=='preview':
                 continue
