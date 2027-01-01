@@ -46,3 +46,16 @@ class StallTests(unittest.TestCase):
             draft.write_bytes(b'<Form/>')
             (root/'metadata-current').write_text('new')
             self.assertFalse(frozen_form(root,log+changed))
+
+
+class FormRepeatTest(unittest.TestCase):
+    def test_progress_breaks_series(self):
+        from tools.stalled import repeated_form_failures
+        def pair(op='work1c_form',result='{"error":"duplicate"}'):
+            return [dict(type='tool_call',callId='x',tool=op,input=dict(action='apply',base_sha256='a',revision='r')),
+                    dict(type='tool_result',callId='x',result=result)]
+        series=pair()*5+pair('work1c_source','{}')*35
+        self.assertTrue(repeated_form_failures(series))
+        self.assertFalse(repeated_form_failures(series[:-2]))
+        self.assertFalse(repeated_form_failures(series+pair(result='{"changed":true}')))
+        self.assertFalse(repeated_form_failures(series+pair()[:1]))

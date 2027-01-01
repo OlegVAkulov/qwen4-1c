@@ -78,3 +78,39 @@ def frozen_form(root, events):
         if e.get('callId') not in relevant:
             filtered.append(e)
     return stalled(filtered)
+
+
+def repeated_form_failures(events):
+    """Stop only after five identical failed applies with no intervening write."""
+    since_write = 0
+    calls = {}
+    failures = {}
+    for event in events:
+        key = event.get('callId')
+        if event.get('type') == 'tool_call':
+            calls[key] = event
+        elif event.get('type') == 'tool_result' and key in calls:
+            since_write += 1
+            call = calls.pop(key)
+            tool = call['tool']
+            args = call.get('input', {})
+            try:
+                out = json.loads(event['result'])
+            except (TypeError, ValueError):
+                since_write = 0
+                failures.clear()
+                continue
+            if not isinstance(out, dict):
+                continue
+            if out.get('changed') or out.get('accepted') or (
+                tool in ('work1c_edit','work1c_patch','work1c_create','work1c_borrow',
+                         'work1c_metadata_patch','work1c_metadata_revert')
+                and not out.get('error') and args.get('action') != 'preview'
+            ):
+                since_write = 0
+                failures.clear()
+            elif (tool == 'work1c_form' and args.get('action') == 'apply'
+                  and args.get('base_sha256') and args.get('revision') and out.get('error')):
+                signature = json.dumps([args, out['error']], sort_keys=True)
+                failures[signature] = failures.get(signature, 0) + 1
+    return since_write >= 40 and not calls and max(failures.values(), default=0) >= 5
