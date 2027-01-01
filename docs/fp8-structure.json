@@ -1,0 +1,15 @@
+{
+  "source": "sweetand/qwen4-35b-a3b-1c",
+  "revision": "60163ce8b768f3010c37ec5e46849df85ae553ec",
+  "adapter_sha256": "2c84741d5aec8f6648cd0468f0844b34d5c4adc81212aa8ee8e2707f40635989",
+  "tensor_count": 1268,
+  "base_revision_in_adapter": null,
+  "base_compatibility_verified": false,
+  "training_performed": false,
+  "dense_pairs": 554,
+  "fused_pairs": 80,
+  "ple_shapes": 128,
+  "matched_header_hashes": 11,
+  "checked_base": "Qwen/Qwen4-35B-A3B-FP8",
+  "checked_revision": "96ea0a8503cae69ab63ba4710bce595e50d2998e"
+}
