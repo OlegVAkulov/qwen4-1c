@@ -12,7 +12,7 @@
     }
   },
   "basalt_converter": "https://github.com/jesdga95/basalt/tree/f06297c5590b5f49b622a7f334093f4ff8555c23/tools/convert",
-  "stage": "layout-only",
+  "stage": "dual-gpu-inference",
   "target": "Basalt NVFP4 routed experts, Q8_0 PLE, text only",
   "estimated_pack_bytes": 42987228908,
   "upstream_ple_scale": 0.005126953125,
@@ -27,5 +27,71 @@
       "sha256": "2c84741d5aec8f6648cd0468f0844b34d5c4adc81212aa8ee8e2707f40635989"
     },
     "training_performed": false
+  },
+  "verified_pack": {
+    "bytes": 42987233989,
+    "sha256": "d29f77b6a9d169ed0339dfe06ca040f39380a653eaecd18c00f6824ed51fe222",
+    "sections": {
+      "tokenizer/chat_template.jinja": [
+        2097152,
+        11670,
+        "fa5c7fb06ab489f810663114f507c0473460162d89721c3b6b85081a1b65da4f"
+      ],
+      "tokenizer/merges.txt": [
+        4194304,
+        3353258,
+        "4ba698529766c7a2f5052083ea10cdf2485577f5237a332ee291054eb11e3332"
+      ],
+      "tokenizer/token_type.json": [
+        8388608,
+        744960,
+        "4b6efcb1612066847b5ad7522d44908d311484f022bd521f470daa621c29db36"
+      ],
+      "tokenizer/tokenizer.json": [
+        10485760,
+        489,
+        "8579a4c1b35f3bbad446ea8bb4ec417f2cbfbd416c18b4df3202d960a6d90c1a"
+      ],
+      "tokenizer/vocab.json": [
+        12582912,
+        5737005,
+        "4ba64f0332abcfb0b600b7df1537d1e836e68009d5fb7cdb77339738dc6365c4"
+      ],
+      "dense": [
+        18874368,
+        809652736,
+        "01913e2dfce78734b548c64f33deb6fa33ccbaa728cf59e4014d0b70ad0c5d0f"
+      ],
+      "dense.index": [
+        830472192,
+        77077,
+        "959d27990edb5c54f5510036140eadf3cd58fe95ea1fc5f5b515c137c12d4668"
+      ],
+      "experts": [
+        832569344,
+        18119557120,
+        "ed08b6ce02ff05156bd0eb9c8b16b3bb70b304915266cd44bc0f02f215ac6d56"
+      ],
+      "experts.layout": [
+        18954059776,
+        1257,
+        "af5cefc911f8d12f1c78c7117bd516bc5fa64f68cc5d3555a08652c131a0281e"
+      ],
+      "gguf": [
+        18956156928,
+        23656951808,
+        "0bffce9fd4bb0b0a2d406e9dac1aa897a787eb5c2ae95e4aa6bbde233c15912c"
+      ],
+      "hc8": [
+        42614128640,
+        363796480,
+        "eb31c7c18226ea70d9549b3bbf8b40eb8b3b0636ef521f2413be529fcb9ae785"
+      ],
+      "meta": [
+        42979033088,
+        8200901,
+        "5cc3818220cdc0fbd0ecfca4d6f25f19cc9a81469a5df361f809323e8c0696d4"
+      ]
+    }
   }
 }
