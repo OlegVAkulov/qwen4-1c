@@ -40,3 +40,10 @@ class Structural(unittest.TestCase):
     def test_markup_disabled(self):
         with self.assertRaises(ValueError):
             self.run_edit(self.data,elements=[{'input':'<Form/>'}])
+
+    def test_event_inventory(self):
+        data=self.data.replace(b'<BaseForm/>',b'<Events><Event>Open</Event></Events><BaseForm><Events><Event>Base</Event></Events></BaseForm>')
+        module=self.root/'FormModule.bsl'
+        self.assertEqual(f.handler_inventory(data,module)['declarations_not_found'],['Open'])
+        module.write_text('Процедура OPEN()\nКонецПроцедуры',encoding='utf8')
+        self.assertEqual(f.handler_inventory(data,module)['declarations_not_found'],[])

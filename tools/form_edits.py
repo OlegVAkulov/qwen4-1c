@@ -22,6 +22,13 @@ def inspect_form(data):
         raise ValueError(f'Ext/Form.xml: expected {NS}Form, got {node.tag}. MDClasses is a descriptor.')
     if node.find(NS+'AutoCommandBar') is None:
         raise ValueError('Ext/Form.xml: missing logform AutoCommandBar')
+    for group in node.iter(NS+'Events'):
+        seen=set()
+        for event in group.findall(NS+'Event'):
+            signature=(event.get('name'),event.get('callType'),(event.text or '').strip())
+            if signature in seen:
+                raise ValueError('duplicate event binding: '+str(signature))
+            seen.add(signature)
     # Ignore indentation only, preserve text, prefix bindings and element order.
     return sha(re.sub(r'>[ \t]*[\r\n]\s*<', '><', data.decode('utf-8-sig')).encode())
 

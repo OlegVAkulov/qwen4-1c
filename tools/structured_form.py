@@ -42,6 +42,20 @@ def base(data):
     return ET.tostring(children[0],encoding='unicode').strip()
 
 
+def handler_inventory(data, module):
+    import re
+    node=ET.fromstring(data)
+    names=sorted({(e.text or '').strip() for child in node if child.tag!=NS+'BaseForm'
+                  for e in child.iter(NS+'Event') if (e.text or '').strip()})
+    if module.resolve()!=module:
+        raise ValueError('linked form module')
+    source=module.read_text('utf-8-sig') if module.is_file() else ''
+    declarations={s.casefold() for s in re.findall(r'(?im)^\s*(?:процедура|функция|procedure|function)\s+(\w+)\s*\(',source)}
+    return dict(module=module.name,present=module.is_file(),events=names,
+                declarations_not_found=[s for s in names if s.casefold() not in declarations],
+                scope='draft_declarations_only',platform_verified=False)
+
+
 def operate_form(root,cfg,draft,revision,args):
     if draft.resolve()!=draft or not draft.is_file():
         raise ValueError('missing or linked form')
@@ -53,7 +67,7 @@ def operate_form(root,cfg,draft,revision,args):
         stage=Path(tmp)/'Form.xml'
         stage.write_bytes(data)
         if action=='info':
-            return dict(sha256=current,revision=revision,info=native(cfg,'form-info',stage,'-Limit','80'),
+            return dict(sha256=current,revision=revision,handlers=handler_inventory(data,draft.with_name('FormModule.bsl')),info=native(cfg,'form-info',stage,'-Limit','80'),
                         check=validate_form(root,stage),accepted=False)
         if action not in ('apply','preview'):
             raise ValueError('invalid operation')

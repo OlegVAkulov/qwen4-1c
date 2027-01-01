@@ -45,3 +45,11 @@ class Forms(unittest.TestCase):
         self.validator.return_value={'exit':0}
         for xml in (self.a,self.b,self.a):
             self.assertTrue(self.apply(xml)['changed'])
+
+    def test_duplicate_same_event_group_only(self):
+        event='<Event name="OnOpen">Test</Event>'
+        xml=self.a.replace('</Form>','<Events>'+event+event+'</Events></Form>')
+        self.assertIn('duplicate event',self.apply(xml)['error'])
+        self.assertFalse(self.path.exists())
+        split=xml.replace(event+event,event+'</Events><BaseForm><Events>'+event).replace('</Form>','</BaseForm></Form>')
+        self.assertTrue(self.apply(split)['changed'])
