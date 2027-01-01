@@ -80,6 +80,16 @@ def operate(root,a):
         return dict(result,form_check=dict(check,status='failed' if check['exit'] else 'passed'))
     if action in ('read','patch'):
         rel=a['path'].replace('\\','/')
+        if action=='read' and cfg.get('form'):
+            name=cfg['form'].split('.')[-1]
+            content=(P(doc).with_suffix('')/'Forms'/name/'Ext/Form.xml').as_posix()
+            if rel in (content,'Form.xml','harness-drafts/Form.xml'):
+                require(draft.resolve()==draft and draft.is_file(),'missing or linked form draft')
+                data=draft.read_bytes()
+                text=data.decode('utf-8-sig')
+                offset=max(int(a.get('offset',0)),0)
+                return dict(revision=current,path=rel,text=text[offset:offset+5000],
+                            total=len(text),offset=offset,sha256=sha(data),source='draft')
         require(rel in files(old),'unknown descriptor')
         if action=='read':
             offset=max(int(a.get('offset',0)),0)

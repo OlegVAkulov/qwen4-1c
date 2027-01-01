@@ -22,6 +22,22 @@ class Metadata(unittest.TestCase):
         ext.shutil.copytree(base,self.root/'metadata-versions'/self.rev)
         self.req=dict(action='patch',revision=self.rev,path=self.rel,old_text='original',new_text='edit')
 
+    def test_registered_form_read_only(self):
+        profile=self.root/'metadata-profile.json'
+        profile.write_text(json.dumps(dict(owner=self.rel,form='Document.Example.Form.Item')))
+        path='Documents/Example/Forms/Item/Ext/Form.xml'
+        draft=self.root/'workspace/harness-drafts/Form.xml'
+        draft.parent.mkdir()
+        draft.write_bytes(b'<Form/>')
+        for alias in (path,path.replace('/','\\'),'Form.xml','harness-drafts/Form.xml'):
+            result=ext.operate(self.root,dict(action='read',path=alias,offset=1))
+            self.assertEqual(result['text'],'Form/>')
+            self.assertEqual(result['sha256'],ext.sha(draft.read_bytes()))
+        with self.assertRaises(ValueError):
+            ext.operate(self.root,dict(action='read',path=path.replace('Item','Other')))
+        with self.assertRaises(ValueError):
+            ext.operate(self.root,dict(self.req,path=path))
+
     def test_descriptor_success_is_not_acceptance(self):
         with patch.object(ext,'command',return_value='OK'):
             check=lambda:ext.operate(self.root,dict(action='validate'))
