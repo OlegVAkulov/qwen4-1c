@@ -1,0 +1,45 @@
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+from tools.form_edits import edit, NS
+
+
+class Forms(unittest.TestCase):
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.root = Path(d.name)
+        (self.root/'checks').mkdir()
+        self.rev = self.root/'metadata-current'
+        self.rev.write_text('a'*64)
+        self.path = self.root/'Form.xml'
+        self.a = '<Form xmlns="'+NS[1:-1]+'"><AutoCommandBar/></Form>'
+        self.b = self.a.replace('/>', ' id="-1"/>')
+        mock = patch('tools.form_edits.validate_form',return_value={'exit':1})
+        self.validator = mock.start()
+        self.addCleanup(mock.stop)
+
+    def apply(self, xml):
+        return edit(self.root,self.path,xml,lambda:self.path.write_bytes(xml.encode()))
+
+    def test_aba_and_new_metadata(self):
+        self.apply(self.a)
+        self.apply(self.b)
+        self.assertTrue(self.apply(self.a)['duplicate'])
+        self.assertEqual(self.path.read_text(),self.b)
+        self.assertEqual(self.validator.call_count,2)
+        self.rev.write_text('b'*64)
+        self.assertTrue(self.apply(self.a)['changed'])
+
+    def test_bad_root_atomic(self):
+        self.apply(self.a)
+        for x in ('<Form>',self.a.replace('xcf/logform','MDClasses'),'<MetaDataObject/>',
+                  self.a.replace('<AutoCommandBar/>',''),'<!DOCTYPE Form>'+self.a):
+            self.assertFalse(self.apply(x)['changed'])
+            self.assertEqual(self.path.read_text(),self.a)
+
+    def test_success_not_blacklisted(self):
+        self.validator.return_value={'exit':0}
+        for xml in (self.a,self.b,self.a):
+            self.assertTrue(self.apply(xml)['changed'])
