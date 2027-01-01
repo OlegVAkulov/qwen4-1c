@@ -74,10 +74,10 @@ def operate(root,a):
             return dict(result,form_check={'status':'unavailable','sha256':sha(data)})
         validator=P(cfg['form_validator'])
         require(validator.is_absolute() and sha(validator.read_bytes())==cfg.get('form_validator_sha256'),'validator mismatch')
-        r=subprocess.run([sys.executable,'-I','-B','-X','utf8',str(validator),'-Path',str(draft)],capture_output=True)
+        from tools.form_bindings import validate_form
+        check=validate_form(root,draft,old)
         require(data==draft.read_bytes() and pointer.read_text().strip()==current,'draft or revision changed')
-        msg=(r.stdout+r.stderr).decode('utf8','replace').replace(str(root),'workspace')
-        return dict(result,form_check={'status':'failed' if r.returncode else 'passed','sha256':sha(data),'output':msg[-1000:]})
+        return dict(result,form_check=dict(check,status='failed' if check['exit'] else 'passed'))
     if action in ('read','patch'):
         rel=a['path'].replace('\\','/')
         require(rel in files(old),'unknown descriptor')

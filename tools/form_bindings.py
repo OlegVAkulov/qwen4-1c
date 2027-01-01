@@ -1,0 +1,41 @@
+"""Work1C adapter: validate the exact checked-out extension and base owner."""
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+
+def validate_form(root, draft, metadata=None):
+    cfg = json.loads((root / 'metadata-profile.json').read_text('utf8'))
+    tool = Path(cfg['form_validator'])
+    if not tool.is_absolute() or hashlib.sha256(tool.read_bytes()).hexdigest() != cfg['form_validator_sha256']:
+        raise ValueError('validator mismatch')
+    owner = Path(cfg['owner'])
+    if owner.anchor or '..' in owner.parts or owner.suffix != '.xml':
+        raise ValueError('invalid metadata owner')
+    if metadata is None:
+        rev = (root / 'metadata-current').read_text().strip()
+        if not re.fullmatch('[0-9a-f]{64}', rev):
+            raise ValueError('invalid metadata revision')
+        metadata = root / 'metadata-versions' / rev
+    paths = [draft, metadata / owner, root / 'workspace/configuration' / owner]
+    def identity(p):
+        if not p.is_relative_to(root) or p.resolve() != p or not p.is_file():
+            raise ValueError('missing or linked input')
+        b = p.read_bytes()
+        if b'\0' in b or re.search(b'<!DOCTYPE|<!ENTITY', b, re.I):
+            raise ValueError('unsafe XML')
+        return hashlib.sha256(b).hexdigest()
+    before = list(map(identity, paths))
+    proc = subprocess.run([sys.executable, '-I', '-B', '-X', 'utf8', str(tool),
+                           '-FormPath', str(paths[0]), '-ObjectPath', str(paths[1]),
+                           '-BaseObjectPath', str(paths[2])], capture_output=True, stdin=subprocess.DEVNULL)
+    if before != list(map(identity, paths)):
+        raise ValueError('validation input changed')
+    output = (proc.stdout + proc.stderr).decode('utf8', 'replace').replace('\r','').replace(str(root),'workspace')
+    status = re.search(r'^=== Metadata bindings: (\w+)', output, re.M)
+    state = status[1] if status else 'UNVERIFIED'
+    return dict(exit=proc.returncode or int(state != 'MATCHED_PATHS_ONLY'),
+                bindings=state, output=output.strip(), sha256=before[0])
