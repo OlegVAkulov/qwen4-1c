@@ -12,3 +12,5 @@
 !docs/source-manifest.json
 !docs/fp8-structure.json
 !/tools/extension_api.mjs
+!/tools/versions.mjs
+!/tests/cycle-test.mjs

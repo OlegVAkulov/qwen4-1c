@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {versionKey, Failures} from '../tools/versions.mjs';
+const key=(s,xml='x',rev='a')=>versionKey({'a.bsl':s,'Form.xml':xml},{revision:rev});
+const a='a="//";\nb=2;';
+assert.equal(key(a),key('a="//"; // 1\r\n   // 2\r\nb=2;  '));
+for(const b of ['a="/";\nb=2;',a+' // #region',a+' // BSLLS:off',a+'x'])assert.notEqual(key(a),key(b));
+assert.notEqual(key(a),key(a,'x '));
+assert.notEqual(key(a),key(a,'x','b'));
+assert.notEqual(key('"a\n| b"'),key('"a\n|  b"'));
+const f=new Failures();
+f.store('x',{accepted:false,stage:'gate',errors:['x']},key(a));
+assert(f.repeated(key(a+' // 3')));
+assert(!f.get('y'));
+assert(f.get('x').duplicate);
+f.store('z',{accepted:true},key(a));
+assert(!f.get('x')&&!f.repeated(key(a)));
