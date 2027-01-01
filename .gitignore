@@ -1,0 +1,10 @@
+*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/docs/
+!/docs/*.md
+!/tools/
+!/tools/*.py
+!/tests/
+!/tests/*.py
