@@ -26,7 +26,9 @@ class Forms(unittest.TestCase):
     def test_aba_and_new_metadata(self):
         self.apply(self.a)
         self.apply(self.b)
-        self.assertTrue(self.apply(self.a)['duplicate'])
+        repeated=self.apply(self.a)
+        self.assertTrue(repeated['duplicate'])
+        self.assertEqual(repeated['text'],self.b)
         self.assertEqual(self.path.read_text(),self.b)
         self.assertEqual(self.validator.call_count,2)
         self.rev.write_text('b'*64)

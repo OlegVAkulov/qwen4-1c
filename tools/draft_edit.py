@@ -30,6 +30,14 @@ def replacement(raw, base_sha256, old, new):
     require(hashlib.sha256(raw).hexdigest()==base_sha256,'stale draft')
     require(isinstance(old,str) and old and isinstance(new,str) and old!=new,'invalid replacement')
     s=raw.decode('utf8')
+    # Tool transports may normalize CRLF. Only adapt uniformly encoded drafts.
+    if '\r\n' in s and '\n' not in s.replace('\r\n','') and '\r' not in s.replace('\r\n',''):
+        old=old.replace('\r\n','\n').replace('\n','\r\n')
+        new=new.replace('\r\n','\n').replace('\n','\r\n')
+    elif '\r' not in s:
+        old=old.replace('\r\n','\n')
+        new=new.replace('\r\n','\n')
+    require(old!=new,'invalid replacement')
     at=s.find(old)
     require(at!=-1 and s.find(old,at+1)==-1,'expected one exact match')
     return (s[:at]+new+s[at+len(old):]).encode('utf8')

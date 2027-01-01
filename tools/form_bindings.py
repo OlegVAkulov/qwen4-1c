@@ -7,6 +7,25 @@ import subprocess
 import sys
 
 
+def form_inventory(data):
+    """Count references in the active UI separately from the saved BaseForm."""
+    from xml.etree import ElementTree as ET
+    ns='{http://v8.1c.ru/8.3/xcf/logform}'
+    if b'\0' in data or re.search(br'<!DOCTYPE|<!ENTITY', data, re.I):
+        return None
+    try:
+        node=ET.fromstring(data)
+    except (ET.ParseError,LookupError,ValueError):
+        return None
+    if node.tag!=ns+'Form':
+        return None
+    def counts(nodes):
+        tags=[item.tag for child in nodes for item in child.iter()]
+        return {n:tags.count(ns+n) for n in ('DataPath','FooterDataPath','Event','Attribute')}
+    return dict(active=counts(x for x in node if x.tag!=ns+'BaseForm'),
+                base=counts(node.findall(ns+'BaseForm')))
+
+
 def validate_form(root, draft, metadata=None):
     cfg = json.loads((root / 'metadata-profile.json').read_text('utf8'))
     tool = Path(cfg['form_validator'])
@@ -37,5 +56,11 @@ def validate_form(root, draft, metadata=None):
     output = (proc.stdout + proc.stderr).decode('utf8', 'replace').replace('\r','').replace(str(root),'workspace')
     status = re.search(r'^=== Metadata bindings: (\w+)', output, re.M)
     state = status[1] if status else 'UNVERIFIED'
+    data=draft.read_bytes()
+    if hashlib.sha256(data).hexdigest()!=before[0]:
+        raise ValueError('form changed after validation')
+    inventory=form_inventory(data)
+    if inventory is not None:
+        output+='\nXML inventory: '+json.dumps(inventory,ensure_ascii=False)
     return dict(exit=proc.returncode or int(state != 'MATCHED_PATHS_ONLY'),
                 bindings=state, output=output.strip(), sha256=before[0])

@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 from subprocess import CompletedProcess
-from tools.form_bindings import validate_form
+from tools.form_bindings import validate_form, form_inventory
 
 
 class BindingTests(unittest.TestCase):
@@ -38,3 +38,11 @@ class BindingTests(unittest.TestCase):
     def test_missing(self):
         self.obj.unlink()
         with self.assertRaises(ValueError):validate_form(self.root,self.form)
+
+    def test_inventory_separates_base(self):
+        data=b'<Form xmlns="http://v8.1c.ru/8.3/xcf/logform"><Events><Event/></Events><BaseForm><Event/><DataPath/></BaseForm></Form>'
+        inv=form_inventory(data)
+        self.assertEqual(inv['active']['DataPath'],0)
+        self.assertEqual(inv['active']['Event'],1)
+        self.assertEqual(inv['base']['DataPath'],1)
+        self.assertIsNone(form_inventory(b'<Form/>'))

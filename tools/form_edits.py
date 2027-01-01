@@ -44,7 +44,8 @@ def edit(root, path, code, commit):
     record = history/sha(revision+fingerprint.encode())
     if record.exists():
         return reject('Repeated rejected XML in same metadata revision', duplicate=True,
-                      previous=json.loads(record.read_bytes()))
+                      previous=json.loads(record.read_bytes()), sha256=current,
+                      text=before.decode('utf8')[:3200] if before else '')
     with tempfile.TemporaryDirectory(dir=root) as tmp:
         stage = Path(tmp)/'Form.xml'
         stage.write_bytes(data)
