@@ -17,5 +17,15 @@
   "estimated_pack_bytes": 42987228908,
   "upstream_ple_scale": 0.005126953125,
   "guide": "https://github.com/OlegVAkulov/qwen4-1c/blob/main/docs/sweetand.md",
-  "acceptance": "https://github.com/OlegVAkulov/work1c-product/blob/main/docs/qwen4.md"
+  "acceptance": "https://github.com/OlegVAkulov/work1c-product/blob/main/docs/qwen4.md",
+  "training": {
+    "base": "Qwen/Qwen4-35B-A3B-FP8",
+    "base_revision_in_adapter": null,
+    "adapter": {
+      "file": "qwen4-35b-a3b-1c-adapter.zip",
+      "bytes": 3906368215,
+      "sha256": "2c84741d5aec8f6648cd0468f0844b34d5c4adc81212aa8ee8e2707f40635989"
+    },
+    "training_performed": false
+  }
 }

@@ -1,6 +1,6 @@
 # Как сравниваем модели
 
-Исходная конфигурация для сравнения — [Qwen4-35B-A3B Unbound v1.1 NVFP4](https://huggingface.co/nokeepai/Qwen4-35B-A3B-Unbound-Basalt/tree/13105dfd922d4d464ba9c4e8140e3a3de2d8453e), Basalt, RTX 5060 Ti и RTX 3060. При смене формата или движка повторяем базовый прогон в новом окружении.
+Основа разработки и дальнейшего дообучения — [sweetand/qwen4-35b-a3b-1c](https://huggingface.co/sweetand/qwen4-35b-a3b-1c/tree/60163ce8b768f3010c37ec5e46849df85ae553ec). Свою версию адаптера пока не обучали.
 
 ## Что стоит проверить
 

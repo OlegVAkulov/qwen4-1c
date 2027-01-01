@@ -4,7 +4,7 @@
 
 [Карточка на Hugging Face](https://huggingface.co/OlegAkulov/qwen4-1c) · [Обзор подходов и план проверки](docs/evaluation.md)
 
-**Стадия исследования.** Опубликован первый инструмент диагностики. Обученные веса пока не выпущены. Проект независимый, с фирмой «1С» не связан.
+Основа разработки и дальнейшего дообучения — [sweetand/qwen4-35b-a3b-1c](https://huggingface.co/sweetand/qwen4-35b-a3b-1c/tree/60163ce8b768f3010c37ec5e46849df85ae553ec). Свою версию адаптера пока не обучали. Проект независимый, с фирмой «1С» не связан.
 
 [Готовая Qwen4 для 1С и её проверка](docs/sweetand.md) · [Сценарий Work1C](https://github.com/OlegVAkulov/work1c-product/blob/main/docs/qwen4.md)
 
